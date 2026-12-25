@@ -27,12 +27,12 @@ def replace_file(path, data):
 
 def main():
     addresses = subprocess.check_output(["tailscale", "ip", "-4"], text=True).splitlines()
-    if addresses != ["100.75.87.16"]:
+    if addresses != ["100.64.0.11"]:
         raise SystemExit("Tailscale address changed; inspect before modifying AdGuard.")
     current = yaml.safe_load(CONFIG.read_text())
     if current["http"]["address"] != "192.168.0.3:3000":
         raise SystemExit("Unexpected admin binding; no changes made.")
-    if current["dns"]["bind_hosts"] == ["192.168.0.3", "100.75.87.16"] and set(
+    if current["dns"]["bind_hosts"] == ["192.168.0.3", "100.64.0.11"] and set(
             current["dns"]["allowed_clients"]) == {"192.168.0.0/24", "100.64.0.0/10"}:
         print("Tailscale DNS is already configured.")
         return
@@ -47,7 +47,7 @@ def main():
     try:
         replace_file(backup, original)
         updated = yaml.safe_load(original)
-        updated["dns"]["bind_hosts"] = ["192.168.0.3", "100.75.87.16"]
+        updated["dns"]["bind_hosts"] = ["192.168.0.3", "100.64.0.11"]
         updated["dns"]["allowed_clients"] = ["192.168.0.0/24", "100.64.0.0/10"]
         replace_file(CONFIG, yaml.safe_dump(updated, sort_keys=False, allow_unicode=True).encode())
         compose("run", "--rm", "--no-deps", "adguardhome", "--check-config",
